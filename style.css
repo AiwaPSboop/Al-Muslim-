@@ -368,3 +368,5 @@ body.stuck #qJoin[aria-pressed=true],body.stuck #qLeave[aria-pressed=true]{displ
 #vbar{position:static}
 .pg{scroll-margin-top:110px}
 #group{overflow-anchor:none}
+#group{position:static}
+body.stuck #group{position:fixed;margin:0;max-width:none;box-sizing:border-box}

@@ -1195,17 +1195,19 @@
     live.style.bottom = 'auto';
   };
   $('#live').onpointerup = $('#live').onpointercancel = () => { grab = null; };
-  addEventListener('scroll', () => { // the bar shrinks, but keeps its space in the page so nothing jumps
-    const g = $('#group'), on = document.body.classList.contains('stuck');
-    if (!on && scrollY > 180) {
-      const full = g.offsetHeight;
-      document.body.classList.add('stuck');
-      g.style.marginBottom = `${Math.max(0, full - g.offsetHeight)}px`;
-    } else if (on && scrollY < 60) {
-      document.body.classList.remove('stuck');
-      g.style.marginBottom = '';
-    }
-  }, { passive: true });
+  // The full lobby scrolls like normal content. Only after it has passed does the small bar appear.
+  function dockBar() {
+    const slot = $('#groupSlot'), g = $('#group'), r = slot.getBoundingClientRect();
+    const top = parseFloat(getComputedStyle(g).top) || 0;
+    const on = r.bottom <= top + 56;
+    if (on && !document.body.classList.contains('stuck')) slot.style.height = `${r.height}px`; // keep its place: no jump
+    if (!on) slot.style.height = '';
+    document.body.classList.toggle('stuck', on);
+    g.style.left = on ? `${r.left}px` : '';
+    g.style.width = on ? `${r.width}px` : '';
+  }
+  addEventListener('scroll', dockBar, { passive: true });
+  addEventListener('resize', dockBar);
   // Names and avatars come from Free4Talk's own profile iframe; the app never reads or stores them.
   function profile(type, id, style) {
     const f = el('iframe', type);
