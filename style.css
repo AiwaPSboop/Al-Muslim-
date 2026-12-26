@@ -1,0 +1,309 @@
+:root{
+  --bg:#0F2623;
+  --surface:#163631;
+  --line:#2A524B;
+  --text:#EFE6D0;
+  --dim:#93ADA4;
+  --brass:#D4A64A;
+  --ink:#10201D;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font-family:'Instrument Sans',system-ui,sans-serif;font-size:12.3px;line-height:1.5;min-height:100vh}
+html[lang=ur] body{font-family:'Noto Nastaliq Urdu','Instrument Sans',serif;line-height:2}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+
+.app{max-width:460px;margin:0 auto;padding:14px 18px 28px}
+
+/* top bar */
+.top{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:6px}
+.row select{flex:1;min-width:0}
+select{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:7px 10px;min-height:40px;max-width:100%;
+}
+.icon-btn,.chip{
+  background:transparent;border:1px solid var(--line);border-radius:var(--radius);
+  color:var(--text);cursor:pointer;min-width:40px;height:40px;display:grid;place-items:center;
+  transition:background .15s,border-color .15s;
+}
+.chip{padding:0 12px;font-family:'Instrument Sans',sans-serif;font-weight:600;letter-spacing:.02em;line-height:1}
+.icon-btn:hover,.chip:hover{background:var(--surface)}
+.icon-btn[aria-expanded=true]{border-color:var(--brass);color:var(--brass)}
+
+/* settings */
+.settings{margin-top:10px;border:1px solid var(--line);border-radius:var(--radius);padding:6px 14px}
+.settings[hidden]{display:none}
+.settings label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
+.settings label+label{border-top:1px solid var(--line)}
+.settings select{min-width:150px}
+.switch input{appearance:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;cursor:pointer;transition:background .2s;flex:none}
+.switch input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:var(--text);transition:inset-inline-start .2s}
+.switch input:checked{background:var(--brass)}
+.switch input:checked::after{inset-inline-start:21px;background:var(--ink)}
+
+/* hero */
+.hero{padding:26px 0 4px;text-align:center}
+.eyebrow{margin:0;color:var(--dim);font-size:11.5px}
+h1{margin:2px 0 0;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:27.9px;letter-spacing:-.01em;line-height:1.3}
+html[lang=ur] h1{font-family:'Noto Nastaliq Urdu',serif;font-size:29.5px;line-height:1.9}
+.countdown{
+  font-family:'Instrument Sans',sans-serif;font-weight:500;font-variant-numeric:tabular-nums;
+  font-size:clamp(50px,15vw,70px);line-height:1.1;letter-spacing:-.03em;margin-top:6px;
+}
+.at{margin:6px 0 0;color:var(--dim)}
+.arc{margin:14px auto 0;max-width:360px}
+.arc svg{display:block;width:100%;height:auto;overflow:visible}
+.arc .track{stroke:var(--line)}
+.arc .prog{stroke:var(--brass)}
+.arc .dot{fill:var(--bg);stroke:var(--dim);stroke-width:2}
+.arc .dot.done{fill:var(--brass);stroke:var(--brass)}
+.arc .dot.next{stroke:var(--text);stroke-width:3}
+.arc .sun{fill:var(--brass);stroke:var(--bg);stroke-width:3}
+.arc .sun.night{fill:var(--bg);stroke:var(--dim)}
+
+/* list: plain rows, not cards */
+.list{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid var(--line)}
+.list li{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 12px;border-bottom:1px solid var(--line);border-inline-start:3px solid transparent;
+  transition:color .2s,background .2s;
+}
+.list .nm{display:flex;flex-direction:column;line-height:1.35}
+.list .p{font-size:14.8px;font-weight:600}
+html[lang=ur] .list .p{font-size:16.4px;line-height:1.8}
+.list .s{font-size:11px;color:var(--dim)}
+html[lang=en] .list .s{font-family:'Noto Nastaliq Urdu',serif;line-height:1.8}
+.list time{font-variant-numeric:tabular-nums;font-size:14.8px;font-family:'Instrument Sans',sans-serif;direction:ltr}
+.list li.minor .p{font-size:12.3px;font-weight:400}
+.list li.minor{padding-block:4px}
+.list li.done{color:var(--dim)}
+.list li.done .p{font-weight:400}
+.list li.next{border-inline-start-color:var(--brass);background:linear-gradient(to var(--end,right),rgba(212,166,74,.14),transparent 70%)}
+html[dir=rtl] .list li.next{--end:left}
+.list li.next time{color:var(--brass);font-weight:600}
+
+.foot{margin-top:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--dim);font-size:11px}
+.foot button{background:none;border:0;color:var(--brass);text-decoration:underline;cursor:pointer;padding:0}
+.foot .err{color:#f0a58f}
+
+/* toast */
+.toast{
+  position:fixed;inset-inline:12px;bottom:12px;max-width:320px;margin:0 auto;
+  background:var(--brass);color:var(--ink);border-radius:var(--radius);
+  padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;font-size:12px;line-height:1.35;
+  animation:pop .25s ease-out;
+}
+.toast[hidden]{display:none}
+.toast button{background:none;border:0;font-size:18px;line-height:1;cursor:pointer;color:var(--ink);flex:none;min-width:28px;min-height:32px;padding:0}
+#toastText{flex:1;min-width:0;overflow-wrap:anywhere}
+@keyframes pop{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* city search */
+.search{margin-top:10px;border:1px solid var(--line);border-radius:var(--radius);padding:10px}
+.search[hidden]{display:none}
+.search input{
+  flex:1;min-width:0;min-height:40px;padding:7px 12px;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--radius);
+}
+.search input::placeholder{color:var(--dim)}
+#results{list-style:none;margin:6px 0 0;padding:0}
+#results li{border-top:1px solid var(--line)}
+#results li:first-child{border-top:0}
+#results button{
+  width:100%;background:none;border:0;cursor:pointer;text-align:start;padding:9px 4px;
+  display:flex;flex-direction:column;line-height:1.4;
+}
+#results button:hover{background:var(--surface)}
+#results button span{font-size:11px;color:var(--dim)}
+#results .note{padding:9px 4px;color:var(--dim);font-size:11.1px}
+
+/* sound settings */
+.pair{display:flex;align-items:center;gap:6px}
+.pair select{min-width:0}
+.settings input[type=url]{
+  min-width:0;flex:1;max-width:210px;min-height:40px;padding:7px 10px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+}
+.toast .stop{font-size:11.5px;font-weight:600;border-radius:6px;min-height:32px;padding:4px 10px;background:var(--ink);color:var(--brass);white-space:nowrap}
+.toast .stop[hidden]{display:none}
+
+.tests{display:flex;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.tests .chip{flex:1;font-family:inherit;font-weight:500;height:auto;min-height:40px;padding:4px 10px}
+
+/* app title and notice */
+.brand{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 8px}
+.brand img{width:44px;height:44px;object-fit:contain}
+.app-title{margin:0;color:var(--brass);font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:27.9px;line-height:1.2;letter-spacing:.01em}
+.notice{margin:0 0 10px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--radius);color:var(--dim);font-size:11px;line-height:1.45;text-align:center}
+.notice.below{margin:10px 0 0}
+.notice[hidden]{display:none}
+.notice.hint{color:var(--brass);border-color:var(--brass)}
+.tests .chip.playing{background:var(--brass);border-color:var(--brass);color:var(--ink)}
+
+.credit{margin:0 0 24px;text-align:center;color:var(--dim);font-size:11px} /* 24px = quarter inch before the country list */
+
+.note{display:flex;align-items:flex-start;gap:8px;text-align:start}
+.note p{margin:0;flex:1;min-width:0}
+.note p.clip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note button{flex:none;background:none;border:0;padding:0;color:var(--brass);font-weight:600;font-size:inherit;cursor:pointer}
+
+/* Group Quran */
+#quran [hidden]{display:none}
+.q-wrap{padding:0 0 90px}
+.q-wrap .row{flex-wrap:wrap;margin:8px 0}
+.q-wrap .chip{flex:1}
+.q-wrap button:disabled,.q-wrap select:disabled{opacity:.45}
+.q-head h2{flex:1;margin:0;color:var(--brass);font-family:'Fraunces',Georgia,serif}
+#qQueue{list-style:none;margin:10px 0;padding:0}
+#qQueue li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid transparent;border-bottom-color:var(--line)}
+#qQueue li.now{border-color:var(--brass);border-radius:var(--radius);background:var(--surface)}
+#qQueue iframe{border:0;display:block}
+#qQueue iframe.avatar{width:40px;height:40px;flex:none;border-radius:50%}
+#qQueue iframe.name{width:100%;height:22px}
+.who{flex:1;min-width:0}
+#qQueue .turn{flex:none;font-size:17px;font-weight:700;color:var(--brass);font-variant-numeric:tabular-nums}
+.who small{display:block;color:var(--dim)}
+#qQueue li.now small{color:var(--brass);font-weight:600}
+.ayah{border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px;margin:8px 0}
+.ayah.now{border-color:var(--brass);background:var(--surface)}
+.ar{font-family:'Amiri Quran',serif;font-size:23.0px;line-height:2.3;direction:rtl;text-align:right;margin:4px 0}
+.basmala{text-align:center}
+#qCredit{color:var(--dim);font-size:11px}
+#qAlert{position:fixed;top:12px;left:12px;right:12px;z-index:20;padding:16px;border:0;border-radius:var(--radius);background:var(--brass);color:var(--ink);font-weight:600;animation:qblink .8s steps(2,start) infinite}
+#qAlert[hidden]{display:none}
+@keyframes qblink{50%{opacity:.25}}
+.q-head h2{display:flex;align-items:center;gap:10px}
+
+/* Prayer Times and Adhan Alarm open over the Group Quran home screen */
+.nav{display:flex;gap:8px;margin:0 0 12px}
+.nav .chip{flex:1}
+.sheet,.modal{position:fixed;inset:0;z-index:5;overflow-y:auto;overscroll-behavior:contain}
+.sheet{background:var(--bg)}
+.sheet .sheet-in{padding-top:46px}
+.sheet-in{max-width:460px;margin:0 auto;padding:14px 18px 90px}
+.modal{background:rgba(0,0,0,.6);display:flex;padding:16px}
+.modal .box{width:100%;max-width:420px;margin:auto;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.sheet[hidden],.modal[hidden]{display:none}
+.panel-head{justify-content:space-between;margin-bottom:12px}
+.panel-head h2{margin:0;color:var(--brass);font-family:'Fraunces',Georgia,serif}
+.modal .tests{border-top:0}
+.toast{z-index:10}
+
+@font-face{font-family:Hafs;src:url(https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2);font-display:swap}
+.pg{container-type:inline-size;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:2/3;margin:10px 2px;padding:8px;background:#f6eed7;color:#17150f;border:5px double #b08d3c;outline:2px solid #1d5a45}
+.pg .ln{direction:rtl;text-align:right;font:calc(clamp(20px,5.4cqw,30px) * var(--as,1))/1.9 Hafs,'Amiri Quran',serif}
+.pg .ln.basmala,.pg .ln.short{text-align:center}
+.pg .ln span{cursor:pointer}.pg .ln span.now{background:#d4a64a66}
+.pg .sura{text-align:center;border:2px solid #b08d3c;font:5cqw/1.8 Hafs,'Amiri Quran',serif}
+.pg .juz{font-size:11px}.pg .num{text-align:center;font-size:11px}.pg .tr{display:none}.pg .tr p{margin:4px 0;font-size:12px}
+
+/* compact layout */
+#side{position:fixed;inset:0 auto 0 0;width:210px;overflow-y:auto;padding:46px 8px 12px;background:var(--bg);border-right:1px solid #d4a64a55;z-index:4}
+#side .nav{display:flex;flex-direction:column;gap:4px;margin:0}
+#side summary{display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--brass);font-weight:600;padding:8px 4px}
+#side .q-wrap{padding:0}#side .q-wrap .row{gap:4px;margin:4px 0}#side #qQueue{margin:4px 0}#side #qQueue li{padding:4px;gap:6px}
+#side [hidden]{display:none!important}
+.chip,select,.icon-btn,#menu{min-height:28px;height:auto;padding:3px 8px;font-size:11px;line-height:1.3;background:#16363166;border:1px solid #d4a64a88;border-radius:6px;color:var(--text)}
+#side .chip,#side select{width:100%}option{background:var(--bg)}
+.icon-btn{min-width:28px;width:auto}.icon-btn svg{width:14px;height:14px}
+#topbar{position:fixed;top:8px;left:8px;z-index:6;display:flex;align-items:center;gap:6px}#menu{cursor:pointer;background:var(--surface);min-width:32px;font-variant-numeric:tabular-nums}
+.settings,.modal .tests{gap:6px}.app{padding-top:8px}.brand img{width:28px;height:28px}.brand{margin:0}.credit{margin:0 0 6px}
+.pg.ready{aspect-ratio:auto;justify-content:flex-start}.pg .en{direction:ltr;text-align:left}
+.pg .ur{direction:rtl;text-align:right;font-family:'Noto Nastaliq Urdu',serif}.pg .ur p{line-height:2.4}
+#quran[data-tr=en] .pg .en,#quran[data-tr=ur] .pg .ur{display:block}
+#shade{display:none;position:fixed;inset:0;background:#0008;z-index:3}
+@media(min-width:900px){body{padding-left:210px}body.noside{padding-left:0}body.noside #side{display:none}}
+@media(max-width:899px){#side{transform:translateX(-100%)}body.side-open #side{transform:none}body.side-open #shade{display:block}.app{padding:44px 8px 20px}}
+#side p{font-size:11px;margin:4px 0}#side .q-wrap .row select{flex:1 1 100%}
+#qFind{width:100%;min-height:28px;padding:3px 8px;font-size:11px;background:#16363166;border:1px solid #d4a64a88;border-radius:6px;color:var(--text)}
+#qHits{list-style:none;margin:2px 0;padding:0}#qHits .chip{margin:1px 0;text-align:left}
+.app{max-width:520px}
+@media(max-width:899px){.app{padding-left:3px;padding-right:3px}}
+.app{max-width:664px}
+#vbar{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;align-items:center;gap:6px;padding:6px 0;background:var(--bg)}
+#vbar [aria-pressed=true]{background:#d4a64a44;border-color:var(--brass)}#qNow{color:var(--brass);font-weight:700;font-size:13px}
+.pg{scroll-margin-top:44px}.pg .ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;direction:ltr;font-size:11px}.pg .ph strong{font-weight:700;text-align:right;color:#1d5a45}
+@media(max-width:899px){#vbar{top:42px}.pg{scroll-margin-top:88px}body::before{content:"";position:fixed;inset:0 0 auto;height:42px;background:var(--bg);z-index:2}}
+@media(min-width:900px){body.noside #vbar{top:42px}body.noside .pg{scroll-margin-top:88px}body.noside::before{content:"";position:fixed;inset:0 0 auto;height:42px;background:var(--bg);z-index:2}body.noside .app{padding-top:44px}}
+/* double page works on every screen width; type scales down to suit the narrower pages */
+body.double #qText{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;direction:rtl}body.double .pg{direction:ltr;width:auto;min-width:0}
+body.double .pg .ln{font-size:calc(clamp(13px,6cqw,30px) * var(--as,1))}
+@media(max-width:899px){body.double #qText{column-gap:4px}body.double .pg{margin:8px 0;padding:4px;border-width:3px;outline-width:1px}}
+@media(min-width:900px){body.double .app{max-width:1340px}}
+#vbar .chip{flex:none;width:auto;white-space:nowrap}
+#navNext{display:flex;gap:5px;white-space:nowrap;font-size:12px;line-height:1.3;padding:5px 8px;background:var(--surface);border:1px solid #d4a64a88;border-radius:6px}
+#navName{color:var(--brass);font-weight:700}#navLeft{font-weight:700;font-variant-numeric:tabular-nums}
+#vbar{flex-wrap:wrap}#qNow{white-space:nowrap}
+@media(max-width:379px){.pg{scroll-margin-top:108px}}
+
+/* Group Quran: same button shape as the other side menu options */
+#side summary{justify-content:center;min-height:28px;margin:4px 0;padding:3px 8px;font-size:11px;line-height:1.3;background:#16363166;border:1px solid #d4a64a88;border-radius:6px;user-select:none}
+#side summary:hover{background:var(--surface)}
+#side details[open] summary{border-color:var(--brass);background:var(--surface)}
+
+/* compact Adhan Alarm popup */
+.modal .box{max-width:300px;padding:10px}
+.modal .panel-head{margin-bottom:6px}.modal .panel-head h2{font-size:14px}
+.modal .settings{margin-top:0;padding:2px 10px}.modal .settings label{padding:5px 0}
+.modal .tests{padding:6px 0}.modal .tests .chip{min-height:30px}
+.modal .notice.below{margin-top:6px;padding:4px 8px}
+
+/* Reading settings */
+#qSet{display:flex;align-items:center;gap:4px;margin:4px auto;padding:2px 10px;min-height:24px;font-size:11px;font-weight:600;cursor:pointer;background:#d5d8da;color:#111;border:1px solid #aeb4b8;border-radius:6px}
+#qPanel{margin:0 0 4px}
+#qPanel .opt{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:3px 0;font-size:11px}
+#side #qPanel select,#side #qPanel .chip{width:auto;flex:none;min-height:22px;padding:1px 6px}
+#qPanel .sz{display:flex;gap:3px}
+#quran[data-theme=light] .pg{background:#fff;color:#111}
+#quran[data-theme=dark] .pg{background:#122a26;color:#efe6d0}
+#quran[data-theme=dark] .pg .ph strong{color:var(--brass)}
+
+/* Settings button: same size as the other side menu buttons */
+#side #qSet{width:100%;box-sizing:border-box;justify-content:center;min-height:28px;margin:4px 0;padding:3px 8px;line-height:1.3}
+
+/* Word panel: right sidebar by default, floating once dragged */
+#wp{position:fixed;top:0;right:0;bottom:0;z-index:8;width:160px;box-sizing:border-box;padding:6px;overflow-y:auto;background:var(--bg);color:var(--text);border-left:1px solid var(--brass)}
+#wp.float{right:auto;bottom:auto;max-height:100vh;border:1px solid var(--brass);border-radius:10px;box-shadow:0 6px 24px #0008}
+#wp .wh{cursor:move;touch-action:none;user-select:none;font-size:11px;color:var(--dim)}
+@media(min-width:900px){body.wp-dock{padding-right:160px}}
+#wp[hidden]{display:none}
+#wp p{margin:4px 0;text-align:center;font-size:14px}
+#wp #wpNote{font-size:10px;color:var(--dim)}#wpNote:empty{display:none}
+#wp .wh{display:flex;justify-content:space-between;align-items:center}
+#wpWord{display:block;font:28px/1.7 Hafs,'Amiri Quran',serif;color:var(--brass);text-align:center}
+#wp .wr{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+#wp select,#wp .wr .chip{width:100%;min-width:0}
+
+/* Continuous player in the top bar */
+#vbar #pBtn{min-width:34px;display:grid;place-items:center}
+#vbar #pRec{width:130px;flex:none}
+#pInfo{font-size:11px;color:var(--dim)}#pInfo:empty{display:none}
+.pg .ln span.rec{background:var(--brass);color:#10201d;border-radius:4px}
+
+/* Play + reciter: same row as the page buttons, sticky with them */
+#play{display:flex;align-items:center;gap:6px}
+#play .recbtn{position:relative;display:inline-flex;align-items:center}
+#play .recbtn #pRec{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#play .recbtn:focus-within{outline:2px solid var(--brass);outline-offset:2px}
+
+
+/* Jump to top / end */
+#jump{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:3;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--brass);background:var(--bg);color:var(--brass);cursor:pointer}
+#jump.down svg{transform:rotate(180deg)}
+body.wp-dock #jump{right:174px}
+/* Live session bar */
+#live{position:fixed;left:8px;bottom:8px;z-index:5;max-width:min(360px,calc(100vw - 72px));padding:6px 8px;background:var(--bg);color:var(--text);border:1px solid var(--brass);border-radius:8px;font-size:11px}
+#live[hidden],#live .lr[hidden]{display:none}
+#live .lr{display:flex;flex-wrap:wrap;align-items:center;gap:6px}#liveFx:empty{display:none}
+#live iframe{border:0;width:110px;height:20px}
+@media(min-width:900px){body:not(.noside) #live{left:218px}}
+body.in-session .app{padding-bottom:110px}
+.pg .ln span.fix{text-decoration:underline wavy #c0392b;text-underline-offset:6px;background:#c0392b22}
+/* Play + reciter in the sidebar, above Settings */
+#side #play{flex-wrap:wrap;gap:4px;margin:4px 0}#side #pBtn{width:34px;flex:none;display:grid;place-items:center}
+#side #play .recbtn{flex:1;justify-content:center;min-height:28px}
