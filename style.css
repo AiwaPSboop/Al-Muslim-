@@ -343,21 +343,28 @@ body:not(.insession):not(.solo) #quran{display:none}
 #group #qQueue small{font-size:10px}#group #qQueue .turn{font-size:13px}
 #viewBox{display:flex;gap:4px;margin-top:8px}#viewBox .chip{flex:1;font-size:11px}
 #viewBox [aria-pressed=true]{background:#d4a64a44;border-color:var(--brass)}
-/* during a session the readers and turn buttons stay on screen */
-body.insession #group{position:sticky;top:0;z-index:3;background:var(--bg);margin-top:0;padding-top:2px;padding-bottom:4px;border-bottom:1px solid #d4a64a55}
-@media(max-width:899px){body.insession #group{top:42px}}
-@media(min-width:900px){body.insession.noside #group{top:42px}}
-body.insession #group summary,body.insession #group #qInfo,body.insession #group #qTotal{display:none}
-body.insession #group #qQueue{margin:0 0 4px}
-body.insession #group #qQueue li{flex:0 0 auto;width:auto;flex-direction:row;text-align:left;padding:3px 8px;gap:6px}
-body.insession #group #qQueue iframe.avatar{width:40px;height:40px}
-body.insession #group #qQueue .who{width:76px}
-body.insession #group .row{flex-wrap:nowrap;gap:4px;margin:0}
-body.insession #group .row>*{flex:1 1 0;min-width:0;min-height:30px}
-body.insession #qJoin[aria-pressed=true],body.insession #qLeave[aria-pressed=true]{display:none}
-body.insession #vbar{position:static}
-body.insession .pg{scroll-margin-top:190px}
 #live{cursor:move;touch-action:none;user-select:none;padding-right:30px}
 #live iframe{pointer-events:none}
 #live .chip{padding:3px 8px;min-height:28px;font-size:11px}
 #liveClose{position:absolute;top:2px;right:2px;width:26px;height:26px;background:none;border:0;color:var(--text);font-size:18px;cursor:pointer}
+
+/* participants and buttons stay on screen; scrolling shrinks them to avatars on the left */
+#group{position:sticky;top:0;z-index:3;background:var(--bg);padding-top:2px;padding-bottom:4px}
+@media(max-width:899px){#group{top:42px}}
+@media(min-width:900px){body.noside #group{top:42px}}
+#group #qQueue li,body #group #qQueue .who{text-align:center;align-items:center}
+#group #qQueue .who{display:flex;flex-direction:column}
+#group #qQueue iframe.name{width:100%}
+body.stuck #group{border-bottom:1px solid #d4a64a55}
+body.stuck #group summary,body.stuck #group #qInfo,body.stuck #group #qTotal{display:none}
+body.stuck #group .q-wrap{display:flex;align-items:center;gap:6px}
+body.stuck #group #qQueue{flex:0 1 auto;max-width:45%;justify-content:flex-start;margin:0;gap:4px}
+body.stuck #group #qQueue li{flex:0 0 auto;width:auto;flex-direction:row;padding:2px;gap:3px}
+body.stuck #group #qQueue iframe.avatar{width:32px;height:32px}
+body.stuck #group #qQueue li:has(iframe.avatar) .who{display:none}
+body.stuck #group #qQueue small{display:none}
+body.stuck #group .q-wrap>.row{flex:1 1 0;min-width:0;margin:0;gap:4px}
+body.stuck #group .row>*{flex:1 1 0;min-width:0;min-height:30px;padding:2px 4px;font-size:11px}
+body.stuck #qJoin[aria-pressed=true],body.stuck #qLeave[aria-pressed=true]{display:none}
+#vbar{position:static}
+.pg{scroll-margin-top:110px}

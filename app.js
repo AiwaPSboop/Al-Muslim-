@@ -1195,6 +1195,11 @@
     live.style.bottom = 'auto';
   };
   $('#live').onpointerup = $('#live').onpointercancel = () => { grab = null; };
+  addEventListener('scroll', () => { // two thresholds, so the bar doesn't flicker as its height changes
+    const on = document.body.classList.contains('stuck');
+    if (!on && scrollY > 150) document.body.classList.add('stuck');
+    else if (on && scrollY < 20) document.body.classList.remove('stuck');
+  }, { passive: true });
   // Names and avatars come from Free4Talk's own profile iframe; the app never reads or stores them.
   function profile(type, id, style) {
     const f = el('iframe', type);
@@ -1210,7 +1215,7 @@
     const who = el('div', 'who');
     if (embedded && id !== 'local') {
       li.append(profile('avatar', id, { width: '40px', height: '40px' }));
-      who.append(profile('name', id, { color: '#EFE6D0', fontFamily: 'sans-serif', fontSize: '12px', fontWeight: '600', lineHeight: '22px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }));
+      who.append(profile('name', id, { color: '#EFE6D0', textAlign: 'center', fontFamily: 'sans-serif', fontSize: '12px', fontWeight: '600', lineHeight: '22px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }));
     } else who.append(el('b', '', 'You'));
     who.append(el('small'));
     li.append(who, el('b', 'turn')); // the reader's remaining time sits next to the name
