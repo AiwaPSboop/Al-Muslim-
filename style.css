@@ -307,3 +307,6 @@ body.in-session .app{padding-bottom:110px}
 /* Play + reciter in the sidebar, above Settings */
 #side #play{flex-wrap:wrap;gap:4px;margin:4px 0}#side #pBtn{width:34px;flex:none;display:grid;place-items:center}
 #side #play .recbtn{flex:1;justify-content:center;min-height:28px}
+#side #group summary,#side #group summary:hover{cursor:default}
+#side #needTwo{flex:1 1 100%;color:var(--brass)}
+#pBtn:disabled{opacity:.45;cursor:not-allowed}

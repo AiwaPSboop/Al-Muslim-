@@ -827,7 +827,7 @@
   function newTurn(i) { const s = Q.s; s.turn = i % s.queue.length; s.n += 1; s.running = false; s.marks = []; s.see = null; if (s.au) s.au.on = false; } // waits for Start
   function apply(from, a, v) { // owner only
     const s = Q.s;
-    if (a === 'start' && !s && [120, 180, 240, 300].includes(v.dur) && v.surah >= 1 && v.surah <= 114) {
+    if (a === 'start' && !s && f4t.participants.length >= 2 && [120, 180, 240, 300].includes(v.dur) && v.surah >= 1 && v.surah <= 114) {
       const queue = [from, ...f4t.participants.map((p) => p.id).filter((id) => id !== from)];
       Q.s = { surah: v.surah, ayah: 1, dur: v.dur, queue, turn: 0, n: 0, running: true, used: {}, gone: [], up: 0 };
       Q.end = Date.now() + v.dur * 1000;
@@ -1088,7 +1088,17 @@
     goTo(n, 1);
     window.amPlaySurah?.(n);
   }
+  const NEED_TWO = 'You need at least 2 people to start a session.';
+  let needTimer = null;
+  window.amEnough = () => embedded && f4t.participants.length >= 2;
+  function gateAudio() {
+    const ok = window.amEnough();
+    $('#needTwo').hidden = ok;
+    $('#pBtn').disabled = !ok;
+    if (!ok) { window.amPausePlayer?.(); window.amStopWord?.(); }
+  }
   function renderQuran() {
+    gateAudio();
     const s = Q.s, joined = !!s && s.queue.includes(myId());
     $('#qStart').hidden = $('#qDur').hidden = !!s;
     $('#qStart').disabled = !ownerId();
@@ -1098,7 +1108,7 @@
     $('#qBegin').hidden = $('#qNext').hidden || s.running;
     $('#qTotal').hidden = !s;
     $('#qSurah').disabled = $('#qFind').disabled = !canSteer();
-    $('#qInfo').textContent = !embedded && !s ? 'Solo mode. Open inside a Free4Talk room to recite together.' : !ownerId() ? 'Waiting for the room host…' : s ? (reader() === myId() ? (s.running ? 'Your turn: reciting' : 'Your turn: press Start') : s.running ? 'Another participant is reciting' : 'Waiting for the reader to press Start') : 'No active session.';
+    $('#qInfo').textContent = !s && f4t.participants.length < 2 ? NEED_TWO : !ownerId() ? 'Waiting for the room host…' : s ? (reader() === myId() ? (s.running ? 'Your turn: reciting' : 'Your turn: press Start') : s.running ? 'Another participant is reciting' : 'Waiting for the reader to press Start') : 'No active session.';
     renderPeople();
     together();
     qTick();
@@ -1207,7 +1217,19 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') ['prayer', 'alarm'].forEach((id) => { if (!$(`#${id}`).hidden) panel(id, false); });
   });
-  $('#qStart').onclick = () => act('start', { dur: Number($('#qDur').value), surah: Number($('#qSurah').value) || Q.surah });
+  $('#qStart').onclick = () => {
+    if (f4t.participants.length < 2) {
+      $('#toastText').textContent = NEED_TWO;
+      $('#toastStop').hidden = true;
+      $('#toast').hidden = false;
+      clearTimeout(needTimer);
+      needTimer = setTimeout(() => { if ($('#toastText').textContent === NEED_TWO) $('#toast').hidden = true; }, 4000);
+      return;
+    }
+    act('start', { dur: Number($('#qDur').value), surah: Number($('#qSurah').value) || Q.surah });
+  };
+  $('#group summary').onclick = (e) => e.preventDefault(); // Group Quran always stays open
+  $('#group summary').tabIndex = -1;
   $('#qBegin').onclick = () => act('begin', { n: Q.s.n });
   $('#qAlert').onclick = () => { $('#qAlert').hidden = true; };
   $('#qJoin').onclick = () => act('join');

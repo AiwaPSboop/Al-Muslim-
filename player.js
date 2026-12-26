@@ -75,6 +75,7 @@
   }
 
   async function start(n, at = 0) {
+    if (!window.amEnough?.()) return;
     surah = n; wanted = true;
     const id = ++run, r = chosen();
     audio.dataset.r = String(r.id); segs = []; clear(); audio.pause(); audio.removeAttribute('src');
@@ -89,6 +90,7 @@
     if (n < 114) source(r, n + 1).catch(() => {});
   }
   function resume() {
+    if (!window.amEnough?.()) return;
     wanted = true;
     window.amStopWord?.();
     label('Loading…');

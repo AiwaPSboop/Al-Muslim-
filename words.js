@@ -86,6 +86,7 @@
 
   window.amStopWord = () => { stop(); note(''); };
   async function play(kind) {
+    if (!window.amEnough?.()) { note('Recitation needs at least 2 people.'); return; }
     window.amPausePlayer?.();
     stop();
     const id = run, at = cur, key = reciter;
