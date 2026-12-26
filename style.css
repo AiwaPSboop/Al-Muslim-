@@ -360,7 +360,6 @@ body.stuck #group summary,body.stuck #group #qInfo,body.stuck #group #qTotal{dis
 body.stuck #group .q-wrap{display:flex;align-items:center;gap:6px}
 body.stuck #group #qQueue{flex:0 1 auto;max-width:45%;justify-content:flex-start;margin:0;gap:4px}
 body.stuck #group #qQueue li{flex:0 0 auto;width:auto;flex-direction:row;padding:2px;gap:3px}
-body.stuck #group #qQueue iframe.avatar{width:32px;height:32px}
 body.stuck #group #qQueue li:has(iframe.avatar) .who{display:none}
 body.stuck #group #qQueue small{display:none}
 body.stuck #group .q-wrap>.row{flex:1 1 0;min-width:0;margin:0;gap:4px}
@@ -368,3 +367,4 @@ body.stuck #group .row>*{flex:1 1 0;min-width:0;min-height:30px;padding:2px 4px;
 body.stuck #qJoin[aria-pressed=true],body.stuck #qLeave[aria-pressed=true]{display:none}
 #vbar{position:static}
 .pg{scroll-margin-top:110px}
+#group{overflow-anchor:none}

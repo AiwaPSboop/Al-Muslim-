@@ -1195,10 +1195,16 @@
     live.style.bottom = 'auto';
   };
   $('#live').onpointerup = $('#live').onpointercancel = () => { grab = null; };
-  addEventListener('scroll', () => { // two thresholds, so the bar doesn't flicker as its height changes
-    const on = document.body.classList.contains('stuck');
-    if (!on && scrollY > 150) document.body.classList.add('stuck');
-    else if (on && scrollY < 20) document.body.classList.remove('stuck');
+  addEventListener('scroll', () => { // the bar shrinks, but keeps its space in the page so nothing jumps
+    const g = $('#group'), on = document.body.classList.contains('stuck');
+    if (!on && scrollY > 180) {
+      const full = g.offsetHeight;
+      document.body.classList.add('stuck');
+      g.style.marginBottom = `${Math.max(0, full - g.offsetHeight)}px`;
+    } else if (on && scrollY < 60) {
+      document.body.classList.remove('stuck');
+      g.style.marginBottom = '';
+    }
   }, { passive: true });
   // Names and avatars come from Free4Talk's own profile iframe; the app never reads or stores them.
   function profile(type, id, style) {
