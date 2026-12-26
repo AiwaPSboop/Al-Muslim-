@@ -822,19 +822,21 @@
   });
   function broadcast() {
     Q.beat = Date.now();
-    post(f4t.participants.map((p) => p.id).filter((id) => id !== myId()).join('|'), { t: 'STATE', s: snapshot() });
+    post(f4t.participants.map((p) => p.id).filter((id) => id !== myId()).join('|'), { t: 'STATE', s: snapshot(), l: Q.lobby || {} });
   }
   function newTurn(i) { const s = Q.s; s.turn = i % s.queue.length; s.n += 1; s.running = false; s.marks = []; s.see = null; if (s.au) s.au.on = false; } // waits for Start
   function apply(from, a, v) { // owner only
     const s = Q.s;
-    if (a === 'start' && !s && f4t.participants.length >= 2 && [120, 180, 240, 300].includes(v.dur) && v.surah >= 1 && v.surah <= 114) {
-      const queue = [from, ...f4t.participants.map((p) => p.id).filter((id) => id !== from)];
+    if (a === 'start' && from === ownerId() && !s && readers().length && f4t.participants.length >= 2 && [120, 180, 240, 300].includes(v.dur) && v.surah >= 1 && v.surah <= 114) {
+      const queue = readers();
       Q.s = { surah: v.surah, ayah: 1, dur: v.dur, queue, turn: 0, n: 0, running: true, used: {}, gone: [], up: 0 };
       Q.end = Date.now() + v.dur * 1000;
+    } else if (a === 'join' || a === 'watch') {
+      (Q.lobby ||= {})[from] = a;
+      if (s && a === 'join' && !s.queue.includes(from)) s.queue.push(from);
+      if (s && a === 'watch' && s.queue.includes(from)) drop((id) => id !== from);
     } else if (!s) return;
-    else if (a === 'join' && !s.queue.includes(from)) { s.queue.push(from); s.gone = s.gone.filter((id) => id !== from); }
     else if (a === 'begin' && (from === reader() || from === ownerId()) && v.n === s.n && !s.running) { s.running = true; Q.end = Date.now() + s.dur * 1000; }
-    else if (a === 'leave') { s.gone.push(from); drop((id) => id !== from); }
     else if (a === 'next' && (from === reader() || from === ownerId()) && v.n === s.n) { bank(); newTurn(s.turn + 1); }
     else if (a === 'go' && (from === reader() || from === ownerId())) {
       const c = Q.chapters[v.surah - 1];
@@ -846,6 +848,9 @@
     else if (a === 'mark' && s.queue.includes(from) && from !== reader()) { const m = String(v.w); s.marks = (s.marks || []).includes(m) ? s.marks.filter((x) => x !== m) : [...(s.marks || []), m].slice(-20); }
     broadcast(); renderQuran();
   }
+  // Only people who chose Join (Ready) take turns; the owner goes first if ready.
+  const readers = () => f4t.participants.map((p) => p.id).filter((id) => (Q.lobby || {})[id] === 'join')
+    .sort((a, b) => (b === ownerId()) - (a === ownerId()));
   function drop(keep) {
     const s = Q.s, was = reader();
     const before = s.queue.slice(0, s.turn).filter(keep).length;
@@ -862,19 +867,20 @@
   function onQuranMsg(from, d) {
     if (!d || d.app !== 'asq' || !f4t.participants.some((p) => p.id === from)) return;
     if (isOwner()) {
-      if (d.t === 'HELLO') post(from, { t: 'STATE', s: snapshot() });
+      if (d.t === 'HELLO') post(from, { t: 'STATE', s: snapshot(), l: Q.lobby || {} });
       if (d.t === 'REQ') apply(from, d.a, d.v || {});
     } else if (d.t === 'STATE' && from === ownerId()) {
       const rang = Q.s && d.s && d.s.up > Q.s.up;
+      Q.lobby = d.l || {};
       Q.s = d.s; if (d.s) { Q.end = Date.now() + d.s.left; if (d.s.au) d.s.au.at = Date.now(); }
       if (rang) timeUp();
       renderQuran();
     }
   }
   function onRoster() {
-    if (isOwner() && Q.s) { // also covers a guest being promoted to OWNER: it continues from its last snapshot
-      drop((id) => id === myId() || f4t.participants.some((p) => p.id === id));
-      if (Q.s) f4t.participants.forEach(({ id }) => { if (!Q.s.queue.includes(id) && !Q.s.gone.includes(id)) Q.s.queue.push(id); });
+    Object.keys(Q.lobby || {}).forEach((id) => { if (!f4t.participants.some((p) => p.id === id)) delete Q.lobby[id]; });
+    if (isOwner()) { // also covers a guest being promoted to OWNER
+      if (Q.s) drop((id) => id === myId() || f4t.participants.some((p) => p.id === id));
       broadcast();
     } else if (!ownerId()) Q.s = null;
     renderQuran();
@@ -1101,14 +1107,17 @@
     gateAudio();
     const s = Q.s, joined = !!s && s.queue.includes(myId());
     $('#qStart').hidden = $('#qDur').hidden = !!s;
-    $('#qStart').disabled = !ownerId();
-    $('#qJoin').hidden = !s || joined;
-    $('#qLeave').hidden = !joined;
+    if (!isOwner()) $('#qStart').hidden = $('#qDur').hidden = true; // only the owner starts
+    $('#qStart').disabled = !readers().length;
+    const mine = (Q.lobby || {})[myId()];
+    $('#qJoin').setAttribute('aria-pressed', String(s ? joined : mine === 'join'));
+    $('#qLeave').setAttribute('aria-pressed', String(s ? !joined : mine === 'watch'));
+    document.body.classList.toggle('insession', !!s);
     $('#qNext').hidden = !s || !(reader() === myId() || isOwner());
     $('#qBegin').hidden = $('#qNext').hidden || s.running;
     $('#qTotal').hidden = !s;
     $('#qSurah').disabled = $('#qFind').disabled = !canSteer();
-    $('#qInfo').textContent = !s && f4t.participants.length < 2 ? NEED_TWO : !ownerId() ? 'Waiting for the room host…' : s ? (reader() === myId() ? (s.running ? 'Your turn: reciting' : 'Your turn: press Start') : s.running ? 'Another participant is reciting' : 'Waiting for the reader to press Start') : 'No active session.';
+    $('#qInfo').textContent = !s && f4t.participants.length < 2 ? NEED_TWO : !ownerId() ? 'Waiting for the room host…' : s ? (!joined ? 'Watching: follow along with the reader' : reader() === myId() ? (s.running ? 'Your turn: reciting' : 'Your turn: press Start') : s.running ? 'Another participant is reciting' : 'Waiting for the reader to press Start') : isOwner() ? 'Choose Join or Watch Only, then start the session.' : 'Choose Join or Watch Only. The owner will start the session.';
     renderPeople();
     together();
     qTick();
@@ -1199,7 +1208,8 @@
     const s = Q.s;
     [...$('#qQueue').children].forEach((li) => {
       const id = li.dataset.id, i = s ? s.queue.indexOf(id) : -1;
-      const role = !s ? 'In the room' : i < 0 ? 'Listening' : i === s.turn ? (s.running ? 'Reading now' : 'Ready to read') : i === (s.turn + 1) % s.queue.length ? 'Next' : 'Waiting';
+      const pick = (Q.lobby || {})[id];
+      const role = !s ? (pick === 'join' ? 'Ready' : pick === 'watch' ? 'Watch only' : 'Choosing…') + (id === ownerId() ? ' · Owner' : '') : i < 0 ? 'Watching' : i === s.turn ? (s.running ? 'Reading now' : 'Ready to read') : i === (s.turn + 1) % s.queue.length ? 'Next' : 'Waiting';
       li.querySelector('small').textContent = `${role}${id === myId() ? ' (you)' : ''}`;
       li.querySelector('.turn').textContent = s && i === s.turn ? mmss(remain() + 999) : '';
     });
@@ -1233,7 +1243,11 @@
   $('#qBegin').onclick = () => act('begin', { n: Q.s.n });
   $('#qAlert').onclick = () => { $('#qAlert').hidden = true; };
   $('#qJoin').onclick = () => act('join');
-  $('#qLeave').onclick = () => act('leave');
+  $('#qLeave').onclick = () => act('watch');
+  $('#qSolo').onclick = () => {
+    $('#qSolo').setAttribute('aria-pressed', String(document.body.classList.toggle('solo')));
+    renderQuran();
+  };
   $('#qNext').onclick = () => act('next', { n: Q.s.n });
   $('#qSurah').onchange = (e) => selectSurah(Number(e.target.value));
   /* Reading settings: saved on this device */

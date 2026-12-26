@@ -310,3 +310,19 @@ body.in-session .app{padding-bottom:110px}
 #side #group summary,#side #group summary:hover{cursor:default}
 #side #needTwo{flex:1 1 100%;color:var(--brass)}
 #pBtn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Group Quran lobby is the main screen */
+#group{max-width:640px;margin:8px auto 16px;padding:0 12px}
+#group summary{list-style:none;font:600 24px Fraunces,serif;color:var(--brass);display:flex;gap:8px;align-items:center;justify-content:center;cursor:default}
+#group [hidden]{display:none!important}
+#group .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#group .row>*{flex:1 1 140px;min-height:44px}
+#group #qInfo,#group #qTotal{text-align:center}
+#group #qFind,#group #qHits{width:100%;box-sizing:border-box}
+#qJoin[aria-pressed=true],#qLeave[aria-pressed=true],#qSolo[aria-pressed=true]{background:var(--brass);color:var(--bg)}
+body:not(.insession):not(.solo) #quran{display:none}
+#more{margin-top:8px}
+#group{margin-bottom:4px}
+#group .q-wrap{padding:0}
+#group{margin-bottom:0}
+#group .q-wrap>.row:last-child{margin-bottom:0}
