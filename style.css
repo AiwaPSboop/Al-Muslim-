@@ -326,3 +326,11 @@ body:not(.insession):not(.solo) #quran{display:none}
 #group .q-wrap{padding:0}
 #group{margin-bottom:0}
 #group .q-wrap>.row:last-child{margin-bottom:0}
+
+#group #qQueue{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+#group #qQueue li{flex-direction:column;text-align:center;width:150px;border:1px solid #d4a64a55;border-radius:10px;padding:12px 8px}
+#group #qQueue li.now{border-color:var(--brass)}
+#group #qQueue iframe.avatar{width:72px;height:72px}
+#group #qQueue .who{width:100%}
+#surahBox{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+#surahBox input,#surahBox select{width:100%;box-sizing:border-box}

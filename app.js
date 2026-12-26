@@ -763,6 +763,13 @@
   const embedded = window.parent !== window;
   const f4t = { me: null, participants: [] }; // latest values, kept in memory only: never stored or sent anywhere
   let started = false;
+  let roster = []; // the list exactly as Free4Talk sent it
+  // Count yourself even if the list only holds the other people.
+  function setPeople() {
+    const me = f4t.me;
+    f4t.participants = me && me.id !== 'local' && !roster.some((p) => p.id === me.id) ? [me, ...roster] : roster;
+    onRoster();
+  }
 
   function applyDisplayMode(mode) {
     if (mode !== 'NORMAL' && mode !== 'MINIMIZED') return;
@@ -778,8 +785,8 @@
     const m = event.data;
     if (!m || typeof m !== 'object') return;
     switch (m.cmd) {
-      case 'ME': f4t.me = m.data || null; onRoster(); break;
-      case 'PARTICIPANT_LIST': f4t.participants = Array.isArray(m.data) ? m.data : []; onRoster(); break;
+      case 'ME': f4t.me = m.data || null; setPeople(); break;
+      case 'PARTICIPANT_LIST': roster = Array.isArray(m.data) ? m.data : []; setPeople(); break;
       case 'DISPLAY_MODE': applyDisplayMode(m.data); break;
       case 'MESSAGE': onQuranMsg(m.from, m.data); break;
       case 'READY': startApp(); helloOwner(); break;                  // final message of the initial sequence
@@ -827,7 +834,7 @@
   function newTurn(i) { const s = Q.s; s.turn = i % s.queue.length; s.n += 1; s.running = false; s.marks = []; s.see = null; if (s.au) s.au.on = false; } // waits for Start
   function apply(from, a, v) { // owner only
     const s = Q.s;
-    if (a === 'start' && from === ownerId() && !s && readers().length && f4t.participants.length >= 2 && [120, 180, 240, 300].includes(v.dur) && v.surah >= 1 && v.surah <= 114) {
+    if (a === 'start' && from === ownerId() && !s && guestReady() && f4t.participants.length >= 2 && [120, 180, 240, 300].includes(v.dur) && v.surah >= 1 && v.surah <= 114) {
       const queue = readers();
       Q.s = { surah: v.surah, ayah: 1, dur: v.dur, queue, turn: 0, n: 0, running: true, used: {}, gone: [], up: 0 };
       Q.end = Date.now() + v.dur * 1000;
@@ -849,7 +856,9 @@
     broadcast(); renderQuran();
   }
   // Only people who chose Join (Ready) take turns; the owner goes first if ready.
-  const readers = () => f4t.participants.map((p) => p.id).filter((id) => (Q.lobby || {})[id] === 'join')
+  const choice = (id) => (Q.lobby || {})[id] || (id === ownerId() ? 'join' : undefined); // the owner is ready by default
+  const guestReady = () => readers().some((id) => id !== ownerId());
+  const readers = () => f4t.participants.map((p) => p.id).filter((id) => choice(id) === 'join')
     .sort((a, b) => (b === ownerId()) - (a === ownerId()));
   function drop(keep) {
     const s = Q.s, was = reader();
@@ -1096,7 +1105,7 @@
   }
   const NEED_TWO = 'You need at least 2 people to start a session.';
   let needTimer = null;
-  window.amEnough = () => embedded && f4t.participants.length >= 2;
+  window.amEnough = () => true; // Peaceful Recitation also works alone
   function gateAudio() {
     const ok = window.amEnough();
     $('#needTwo').hidden = ok;
@@ -1108,8 +1117,8 @@
     const s = Q.s, joined = !!s && s.queue.includes(myId());
     $('#qStart').hidden = $('#qDur').hidden = !!s;
     if (!isOwner()) $('#qStart').hidden = $('#qDur').hidden = true; // only the owner starts
-    $('#qStart').disabled = !readers().length;
-    const mine = (Q.lobby || {})[myId()];
+    $('#qStart').disabled = !guestReady();
+    const mine = choice(myId());
     $('#qJoin').setAttribute('aria-pressed', String(s ? joined : mine === 'join'));
     $('#qLeave').setAttribute('aria-pressed', String(s ? !joined : mine === 'watch'));
     document.body.classList.toggle('insession', !!s);
@@ -1118,6 +1127,7 @@
     $('#qTotal').hidden = !s;
     $('#qSurah').disabled = $('#qFind').disabled = !canSteer();
     $('#qInfo').textContent = !s && f4t.participants.length < 2 ? NEED_TWO : !ownerId() ? 'Waiting for the room host…' : s ? (!joined ? 'Watching: follow along with the reader' : reader() === myId() ? (s.running ? 'Your turn: reciting' : 'Your turn: press Start') : s.running ? 'Another participant is reciting' : 'Waiting for the reader to press Start') : isOwner() ? 'Choose Join or Watch Only, then start the session.' : 'Choose Join or Watch Only. The owner will start the session.';
+    $('#qInfo').textContent += myId() && myId() !== 'local' ? ` (${f4t.participants.length} connected)` : ' (Not connected to a Free4Talk room)';
     renderPeople();
     together();
     qTick();
@@ -1184,7 +1194,7 @@
     li.dataset.id = id;
     const who = el('div', 'who');
     if (embedded && id !== 'local') {
-      li.append(profile('avatar', id, { width: '40px', height: '40px' }));
+      li.append(profile('avatar', id, { width: '72px', height: '72px' }));
       who.append(profile('name', id, { color: '#EFE6D0', fontFamily: 'sans-serif', fontSize: '12px', fontWeight: '600', lineHeight: '22px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }));
     } else who.append(el('b', '', 'You'));
     who.append(el('small'));
@@ -1208,7 +1218,7 @@
     const s = Q.s;
     [...$('#qQueue').children].forEach((li) => {
       const id = li.dataset.id, i = s ? s.queue.indexOf(id) : -1;
-      const pick = (Q.lobby || {})[id];
+      const pick = choice(id);
       const role = !s ? (pick === 'join' ? 'Ready' : pick === 'watch' ? 'Watch only' : 'Choosing…') + (id === ownerId() ? ' · Owner' : '') : i < 0 ? 'Watching' : i === s.turn ? (s.running ? 'Reading now' : 'Ready to read') : i === (s.turn + 1) % s.queue.length ? 'Next' : 'Waiting';
       li.querySelector('small').textContent = `${role}${id === myId() ? ' (you)' : ''}`;
       li.querySelector('.turn').textContent = s && i === s.turn ? mmss(remain() + 999) : '';
