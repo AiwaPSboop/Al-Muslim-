@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&family=Amiri+Quran&family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=53">
+  <link rel="stylesheet" href="style.css?v=54">
 </head>
 <body>
   <div id="topbar" dir="ltr"><button id="menu" type="button" aria-controls="side" aria-expanded="false">☰</button><div id="navNext"><b id="navName">—</b><b id="navLeft" dir="ltr">--:--:--</b></div></div>
@@ -30,6 +30,7 @@
         </div>
   <button id="qSolo" class="chip" type="button" aria-pressed="false">Read on my own</button>
 </details>
+<div id="viewBox"><button id="v1" class="chip" type="button">Single Page</button><button id="v2" class="chip" type="button">Double Page</button></div>
 <div id="surahBox"><input id="qFind" type="search" placeholder="Search Surah" aria-label="Search Surah" autocomplete="off"><ul id="qHits"></ul>
         <div class="row"><select id="qSurah" aria-label="Surah"></select></div></div>
   </aside>
@@ -58,7 +59,7 @@
     </details>
     <section id="quran" dir="ltr" lang="en">
       <div class="q-wrap">
-        <div id="vbar"><button id="v1" class="chip" type="button">Single Page</button><button id="v2" class="chip" type="button">Double Page</button><strong id="qNow"></strong></div>
+        <div id="vbar"><strong id="qNow"></strong></div>
         <div id="qText"></div>
         <p id="qCredit"></p>
       </div>
@@ -141,7 +142,7 @@
       </div>
     </div>
 
-    <div id="live" hidden><div class="lr"><span id="liveWho"></span><span id="liveHint"></span></div><div id="liveFx" class="lr" role="status"></div><div id="liveBtns" class="lr"></div></div>
+    <div id="live" hidden><button id="liveClose" type="button" aria-label="Close">×</button><div class="lr"><span id="liveWho"></span><span id="liveHint"></span></div><div id="liveFx" class="lr" role="status"></div><div id="liveBtns" class="lr"></div></div>
     <button id="jump" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     <button id="qAlert" type="button" hidden>⏰ TIME OVER! Next participant’s turn. (tap to close)</button>
     <div id="toast" class="toast" role="status" aria-live="polite" hidden>
@@ -150,8 +151,8 @@
       <button id="toastClose" type="button" aria-label="Close">×</button>
     </div>
   </main>
-  <script src="words.js?v=53"></script>
-  <script src="app.js?v=53"></script>
-  <script src="player.js?v=53"></script>
+  <script src="words.js?v=54"></script>
+  <script src="app.js?v=54"></script>
+  <script src="player.js?v=54"></script>
 </body>
 </html>

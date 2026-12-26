@@ -1150,7 +1150,7 @@
   }
   function together() {
     const s = Q.s;
-    live.hidden = !s;
+    live.hidden = !s || live.dataset.off === String(s.n); // closed until the next turn
     document.body.classList.toggle('in-session', !!s);
     showMarks();
     if (!s) { fxSeen = 0; seen = heard = ''; window.amSync?.(null); return; }
@@ -1180,6 +1180,21 @@
       if (w && w.dataset.k !== seen && reader() === myId()) { seen = w.dataset.k; act('see', { k: seen }); }
     }, 900);
   }, { passive: true });
+  $('#liveClose').onclick = () => { live.dataset.off = Q.s ? String(Q.s.n) : ''; live.hidden = true; };
+  let grab = null; // drag the reaction box anywhere on screen
+  $('#live').onpointerdown = (e) => {
+    if (e.target.closest('button')) return;
+    const r = live.getBoundingClientRect();
+    grab = { x: e.clientX - r.left, y: e.clientY - r.top };
+    live.setPointerCapture(e.pointerId);
+  };
+  $('#live').onpointermove = (e) => {
+    if (!grab) return;
+    live.style.left = `${Math.max(0, Math.min(innerWidth - live.offsetWidth, e.clientX - grab.x))}px`;
+    live.style.top = `${Math.max(0, Math.min(innerHeight - live.offsetHeight, e.clientY - grab.y))}px`;
+    live.style.bottom = 'auto';
+  };
+  $('#live').onpointerup = $('#live').onpointercancel = () => { grab = null; };
   // Names and avatars come from Free4Talk's own profile iframe; the app never reads or stores them.
   function profile(type, id, style) {
     const f = el('iframe', type);
@@ -1194,7 +1209,7 @@
     li.dataset.id = id;
     const who = el('div', 'who');
     if (embedded && id !== 'local') {
-      li.append(profile('avatar', id, { width: '72px', height: '72px' }));
+      li.append(profile('avatar', id, { width: '40px', height: '40px' }));
       who.append(profile('name', id, { color: '#EFE6D0', fontFamily: 'sans-serif', fontSize: '12px', fontWeight: '600', lineHeight: '22px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }));
     } else who.append(el('b', '', 'You'));
     who.append(el('small'));
